@@ -1,337 +1,444 @@
-// import React, { useState } from "react";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { BsFileArrowDownFill } from "react-icons/bs";
-
-
-
-
+import { useNavigate } from "react-router-dom";
 
 export default function AddProduct() {
-  // let NO_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg"
-  // let [Image, setImage] = useState(null);
 
+  // Default image
+  const previewImage =
+    "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg";
 
+  const navigate = useNavigate();
 
-  let previewImage = "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg"
+  const apibaseurl = import.meta.env.VITE_APIBASEURL;
 
-  const [productImage, setProductImage] = useState(previewImage);
-  const [backImage, setBackImage] = useState(previewImage);
+  // Actual image files
+  const [productImage, setProductImage] = useState(null);
+  const [backImage, setBackImage] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]);
 
+  // Image preview URLs
+  const [productPreview, setProductPreview] = useState(previewImage);
+  const [backPreview, setBackPreview] = useState(previewImage);
+  const [galleryPreview, setGalleryPreview] = useState([]);
 
+  // Other form data
+  const [parentData, setparentData] = useState([]);
+  const [subcateData, setsubcateData] = useState([]);
+  const [subsubcateData, setsubsubcateData] = useState([]);
+  const [colors, setcolors] = useState([]);
+  const [materData, setmaterData] = useState([]);
 
+  // Product Save Function
+  const productSave = (e) => {
+    e.preventDefault();
 
-  let apibaseurl = import.meta.env.VITE_APIBASEURL
-  let [parentData, setparentData] = useState([])
-  let [subcateData, setsubcateData] = useState([])
-  let [subsubcateData, setsubsubcateData] = useState([])
-  let [colors, setcolors] = useState([])
-  let [materData, setmaterData] = useState([])
-  // let [productImage, setproductImage] = useState([])
-  let [backtImage, setbackImage] = useState([])
-  let [galleryImage, setgalleryImage] = useState([])
-  const [productDesc, setproductDesc] = useState('');
+    const formValue = new FormData(e.target);
 
-
-  let productSave = (e) => {
-    e.preventDefault()
-    let formValue = new FormData(e.target)
+    // Main product image
     if (productImage) {
-      formValue.append("productImage", productImage)
+      formValue.append("productImage", productImage);
     }
 
-    if (backtImage) {
-      formValue.append("backImage", backtImage)
+    // Back image
+    if (backImage) {
+      formValue.append("backImage", backImage);
     }
 
-    galleryImage.forEach((file) => {
-      formValue.append("productGallery", file)
-    })
+    // Gallery images
+    galleryImages.forEach((file) => {
+      formValue.append("productGallery", file);
+    });
 
     axios.post(`${apibaseurl}/product/create`, formValue)
-      .then((res) => res.data)
-      .then((finalRes) => {
-        console.log("product adding",finalRes)
+      .then((res) => {
+        console.log("Product Added:", res.data);
+
+        setTimeout(() => {
+          navigate("/addproduct/viewproduct");
+        }, 1000);
       })
+      .catch((error) => {
+        console.log("PRODUCT ERROR:", error.response?.data);
+        console.log("ERROR MESSAGE:", error.message);
+      });
+  };
 
-  }
-
-  let getparentcateData = () => {
+  // Get Parent Category
+  const getparentcateData = () => {
     axios.get(`${apibaseurl}/product/parent-category`)
       .then((res) => res.data)
-      .then((finalRes) => {
-        setparentData(finalRes.categoryData)
-        // console.log("PARENT API:", finalRes.categoryData);
-
+      .then((finalRes) => {``
+        setparentData(finalRes.categoryData);
       })
-  }
-  let getsubcategoryData = (sid) => {
+      .catch((error) => {
+        console.log("Parent Category Error:", error);
+      });
+  };
+
+  // Get Sub Category
+  const getsubcategoryData = (sid) => {
     axios.get(`${apibaseurl}/subsubcategory/sub-category/${sid}`)
       .then((res) => res.data)
       .then((finalRes) => {
-        // console.log("sub cate data=>", finalRes.subcategoryyData)
-        setsubcateData(finalRes.subcategoryyData)
-        // console.log("helloooo",finalRes.subcateData)
-
+        setsubcateData(finalRes.subcategoryyData);
+        setsubsubcateData([]);
       })
-  }
-  let getsubsubCategoryData = (sId) => {
+      .catch((error) => {
+        console.log("Sub Category Error:", error);
+      });
+  };
+
+  // Get Sub Sub Category
+  const getsubsubCategoryData = (sId) => {
     axios.get(`${apibaseurl}/product/sub-subcategory/${sId}`)
       .then((res) => res.data)
       .then((finalRes) => {
-        console.log(finalRes.subsubcategoryData)
-        setsubsubcateData(finalRes.subsubcategoryData)
+        setsubsubcateData(finalRes.subsubcategoryData);
       })
-  }
-  let getColorsData = () => {
+      .catch((error) => {
+        console.log("Sub Sub Category Error:", error);
+      });
+  };
+
+  // Get Colors
+  const getColorsData = () => {
     axios.get(`${apibaseurl}/product/colors`)
       .then((res) => res.data)
       .then((finalRes) => {
-        // console.log(finalRes.ColorData)
-        setcolors(finalRes.ColorData)
+        setcolors(finalRes.ColorData);
       })
-  }
-  let materialsData = () => {
+      .catch((error) => {
+        console.log("Color Error:", error);
+      });
+  };
+
+  // Get Materials
+  const materialsData = () => {
     axios.get(`${apibaseurl}/product/material`)
       .then((res) => res.data)
-      .then((finalREs) => {
-        // console.log(finalREs.mateData)
-        setmaterData(finalREs.mateData)
+      .then((finalRes) => {
+        setmaterData(finalRes.mateData);
       })
-  }
+      .catch((error) => {
+        console.log("Material Error:", error);
+      });
+  };
 
   useEffect(() => {
-    getparentcateData()
-    getColorsData()
-    // console.log("heloo")
-    materialsData()
-  }, [])
+    getparentcateData();
+    getColorsData();
+    materialsData();
+  }, []);
+
   return (
-    <section className="border   rounded-md bg-white shadow m-5 p-5 bg-gradient-to-tr from-red-100 via-green-200 to-yellow-100 from-red-100 via-green-50 to-yellow-50 ">
-      {/* <h1 className="font-bold text-2xl mb-4 bg-green-200 text-center text-green-800 text-5xl underline-dashed">ADD PRODUCT</h1> */}
-      <h1 className="font-bold text-5xl mb-4 text-center  font-serif
-            bg-gradient-to-r from-red-500 via-green-500 to-blue-500
-             bg-clip-text text-transparent
-            border-b-4 border-dashed border-pink-500 inline-block">
+    <section className="border rounded-md bg-white shadow m-5 p-5 bg-gradient-to-tr from-red-100 via-green-50 to-yellow-50">
+
+      <h1 className="font-bold text-5xl mb-4 text-center font-serif bg-gradient-to-r from-red-500 via-green-500 to-blue-500 bg-clip-text text-transparent border-b-4 border-dashed border-pink-500 inline-block">
         ADD PRODUCT
       </h1>
-
 
       <hr />
 
       <form onSubmit={productSave}>
-        {/* FULL GRID */}
+
         <div className="grid grid-cols-[30%_70%] gap-3 mt-6">
-          {/* LEFT COLUMN – IMAGE BOXES */}
+
+          {/* LEFT COLUMN - IMAGES */}
 
           <div className="mx-2">
 
             {/* Product Image */}
 
-            <h2 className="font-semibold text-2xl">Product Image</h2>
+            <h2 className="font-semibold text-2xl">
+              Product Image
+            </h2>
 
+            <div className="border relative h-[200px] w-full mb-5">
 
-            <div className="border relative h-[200px] w-full  mb-5">
+              <span
+                onClick={() => {
+                  setProductImage(null);
+                  setProductPreview(previewImage);
+                }}
+                className="text-[30px] cursor-pointer text-purple-600 absolute right-5 z-10"
+              >
+                &times;
+              </span>
 
-              <span onClick={(e) => setProductImage(previewImage)} className='text-[30px] cursor-pointer text-[purple] absolute right-5'>&times;</span>
+              <label
+                htmlFor="productImage"
+                className="block h-full w-full cursor-pointer"
+              >
 
+                <input
+                  type="file"
+                  id="productImage"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files[0];
 
-              {/* CLICKABLE IMAGE AREA */}
-              <label htmlFor="productImage" className="block h-full w-full cursor-pointer">
+                    if (file) {
+                      setProductImage(file);
+                      setProductPreview(URL.createObjectURL(file));
+                    }
+                  }}
+                />
 
-                {/* HIDDEN FILE INPUT */}
-
-                <input type="file" id="productImage" name='productImage' hidden onChange={(e) => setProductImage(URL.createObjectURL(e.target.files[0]))} />
-
-
-
-                <img src={productImage} alt="No Image" className="h-full w-full " />
-
-
+                <img
+                  src={productPreview}
+                  alt="Product Preview"
+                  className="h-full w-full object-contain"
+                />
 
               </label>
 
             </div>
 
             {/* Back Image */}
-            <h2 className="font-semibold text-2xl mt-4">Back Image</h2>
 
+            <h2 className="font-semibold text-2xl mt-4">
+              Back Image
+            </h2>
 
-            <div className="border relative h-[200px] w-full  mb-5">
-
-              <span onClick={(e) => setBackImage(previewImage)} className='text-[30px] cursor-pointer text-[purple] absolute right-5'>&times;</span>
-
-
-              {/* CLICKABLE IMAGE AREA */}
-              <label htmlFor="backImage" className="block h-full w-full cursor-pointer">
-
-                {/* HIDDEN FILE INPUT */}
-
-                <input type="file" id="backImage" name='backImage' hidden onChange={(e) => setBackImage(URL.createObjectURL(e.target.files[0]))} />
-
-
-
-                <img src={backImage} alt="No Image" className="h-full w-full " />
-
-
-
-              </label>
-
-            </div>
-
-            {/* Gallery Image */}
-            <h2 className="font-semibold text-2xl mt-4">Gallery Image</h2>
-            <div className="border relative h-[200px] w-full overflow-hidden mb-5">
+            <div className="border relative h-[200px] w-full mb-5">
 
               <span
-                onClick={() => setGalleryImages([])}
-                className="text-[30px] cursor-pointer text-[purple] absolute right-5 z-10"
+                onClick={() => {
+                  setBackImage(null);
+                  setBackPreview(previewImage);
+                }}
+                className="text-[30px] cursor-pointer text-purple-600 absolute right-5 z-10"
               >
                 &times;
               </span>
 
-              <label className="block h-full w-full cursor-pointer">
+              <label
+                htmlFor="backImage"
+                className="block h-full w-full cursor-pointer"
+              >
+
+                <input
+                  type="file"
+                  id="backImage"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files[0];
+
+                    if (file) {
+                      setBackImage(file);
+                      setBackPreview(URL.createObjectURL(file));
+                    }
+                  }}
+                />
+
+                <img
+                  src={backPreview}
+                  alt="Back Image"
+                  className="h-full w-full object-contain"
+                />
+
+              </label>
+
+            </div>
+
+            {/* Gallery Images */}
+
+            <h2 className="font-semibold text-2xl mt-4">
+              Gallery Images
+            </h2>
+
+            <div className="border relative min-h-[200px] w-full mb-5">
+
+              <span
+                onClick={() => {
+                  setGalleryImages([]);
+                  setGalleryPreview([]);
+                }}
+                className="text-[30px] cursor-pointer text-purple-600 absolute right-5 top-0 z-10"
+              >
+                &times;
+              </span>
+
+              <label className="block min-h-[200px] w-full cursor-pointer">
 
                 <input
                   type="file"
                   multiple
-                  name="galleryImage"
+                  accept="image/*"
                   hidden
                   onChange={(e) => {
-                    const files = [...e.target.files];
-                    setGalleryImages(files); // real files
-                    setGalleryImages(files.map(file => URL.createObjectURL(file))); // previews
+                    const files = Array.from(e.target.files);
+
+                    setGalleryImages(files);
+
+                    setGalleryPreview(
+                      files.map((file) =>
+                        URL.createObjectURL(file)
+                      )
+                    );
                   }}
                 />
 
+                {galleryPreview.length === 0 ? (
 
-                {galleryImages.length === 0 && (
-                  <div className="h-full flex items-center justify-center text-gray-400">
-                    Click to upload images
+                  <div className="flex items-center justify-center min-h-[200px] text-gray-400">
+                    Click to upload gallery images
                   </div>
+
+                ) : (
+
+                  <div className="grid grid-cols-3 gap-3 p-3">
+
+                    {galleryPreview.map((img, index) => (
+                      <img
+                        key={index}
+                        src={img}
+                        alt={`Gallery ${index + 1}`}
+                        className="h-24 w-full object-cover rounded"
+                      />
+                    ))}
+
+                  </div>
+
                 )}
 
-                <div className="grid grid-cols-3 gap-2 p-2">
-                  {galleryImages.map((img, i) => (
-                    <img
-                      key={i}
-                      src={img}
-                      className="h-20 w-full object-cover rounded"
-                    />
-                  ))}
-                </div>
-
               </label>
+
             </div>
 
-
-
           </div>
-          {/* CENTER COLUMN – MAIN INPUTS */}
+
+          {/* RIGHT COLUMN - PRODUCT DETAILS */}
+
           <div className="grid grid-cols-2 gap-x-3 gap-y-0">
-            <div className="space-y-0">
-              <label className="font-semibold">Product Name</label>
+
+            <div>
+              <label className="font-semibold">
+                Product Name
+              </label>
+
               <input
                 name="productName"
-                className="border p-2 w-full  rounded-md bg-white bg-white"
+                className="border p-2 w-full rounded-md bg-white"
                 type="text"
-                placeholder="product"
+                placeholder="Product Name"
               />
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold block">Sub Parent Category</label>
+            <div>
+              <label className="font-semibold block">
+                Sub Parent Category
+              </label>
+
               <select
                 onChange={(e) => getsubcategoryData(e.target.value)}
+                className="border py-2 w-full rounded-md bg-white"
+                name="parentCategory"
+              >
+                <option value="">Nothing Select</option>
 
-                className="border-1 py-2 w-full  rounded-md bg-white bg-white" name="parentCategory" id="">
+                {parentData.map((Obj) => (
+                  <option key={Obj._id} value={Obj._id}>
+                    {Obj.categoryName}
+                  </option>
+                ))}
 
-                <option value={true}>Nothing Select</option>
-                {parentData.map((Obj, index) => {
-                  return (
-                    <option value={Obj._id}>{Obj.categoryName}</option>
-                  )
-
-                })}
               </select>
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Select Sub Category</label>
+            <div>
+              <label className="font-semibold">
+                Select Sub Category
+              </label>
+
               <select
                 onChange={(e) => getsubsubCategoryData(e.target.value)}
+                className="border py-2 w-full rounded-md bg-white"
+                name="subCategoryData"
+              >
+                <option value="">Nothing Select</option>
 
-                className="border-1 py-2 w-full  rounded-md bg-white bg-white" name="subCategoryData" id="">
-                <option value="">Nothing Select </option>
-
-                {subcateData.map((Obj) => {
-                  return (
-                    <option value={Obj._id}>
-                      {Obj.subcategoryName}
-                    </option>
-                  )
-
-                })}
-              </select>
-            </div>
-
-            <div className="space-y-0">
-              <label className="font-semibold">Select Sub Sub Category</label>
-              <select className="border-1 py-2 w-full  rounded-md bg-white " name="subsubCategoryData" id="">
-                <option value={true}>Nothing Select</option>
-                {
-                  subsubcateData.map((Obj, index) => {
-                    return (
-                      <option value={Obj._id}>{Obj?.subsubcategoryName}</option>
-
-                    )
-                  })
-                }
+                {subcateData.map((Obj) => (
+                  <option key={Obj._id} value={Obj._id}>
+                    {Obj.subcategoryName}
+                  </option>
+                ))}
 
               </select>
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Select Material</label>
-              <select className="border-1 py-2 w-full  rounded-md bg-white" name="productMaterial" id="">
-                <option>Nothing Select</option>
-                {
-                  materData.map((mateObj, index) => {
-                    return (
+            <div>
+              <label className="font-semibold">
+                Select Sub Sub Category
+              </label>
 
-                      <option value={mateObj._id}>{mateObj.materialName}</option>
-                    )
-                  })
-                }
-
-              </select>
-            </div>
-
-            <div className="space-y-0">
-              <label className="font-semibold">Select Color</label>
               <select
-                // multiple
-                size="1"
+                className="border py-2 w-full rounded-md bg-white"
+                name="subsubCategoryData"
+              >
+                <option value="">Nothing Select</option>
 
-                className="border-1 py-2 w-full  rounded-md bg-white" name="productColor" id="">
-
-                <option>Nothing Select</option>
-                {
-                  colors.map((Cobj, index) => {
-                    return (
-                      <option value={Cobj._id} >{Cobj.colorName}</option>
-
-                    )
-                  })
-                }
+                {subsubcateData.map((Obj) => (
+                  <option key={Obj._id} value={Obj._id}>
+                    {Obj.subsubcategoryName}
+                  </option>
+                ))}
 
               </select>
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Select Product Type</label>
-              <select className="border-1 py-2 w-full  rounded-md bg-white" name="productType" id="">
+            <div>
+              <label className="font-semibold">
+                Select Material
+              </label>
+
+              <select
+                className="border py-2 w-full rounded-md bg-white"
+                name="productMaterial"
+              >
+                <option value="">Nothing Select</option>
+
+                {materData.map((mateObj) => (
+                  <option key={mateObj._id} value={mateObj._id}>
+                    {mateObj.materialName}
+                  </option>
+                ))}
+
+              </select>
+            </div>
+
+            <div>
+              <label className="font-semibold">
+                Select Color
+              </label>
+
+              <select
+                className="border py-2 w-full rounded-md bg-white"
+                name="productColor"
+              >
+                <option value="">Nothing Select</option>
+
+                {colors.map((Cobj) => (
+                  <option key={Cobj._id} value={Cobj._id}>
+                    {Cobj.colorName}
+                  </option>
+                ))}
+
+              </select>
+            </div>
+
+            <div>
+              <label className="font-semibold">
+                Select Product Type
+              </label>
+
+              <select
+                className="border py-2 w-full rounded-md bg-white"
+                name="productType"
+              >
                 <option value="">Nothing Select</option>
                 <option value="Featured">Featured</option>
                 <option value="New Arrivals">New Arrivals</option>
@@ -344,138 +451,176 @@ export default function AddProduct() {
               </select>
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Is Best Selling</label>
-              <select className="border-1 py-2 w-full  rounded-md bg-white" name="isSelling" id="">
+            <div>
+              <label className="font-semibold">
+                Is Best Selling
+              </label>
+
+              <select
+                className="border py-2 w-full rounded-md bg-white"
+                name="isSelling"
+              >
                 <option value="">Nothing Select</option>
-                <option value={true}>Yes</option>
-                <option value={false}>No</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
               </select>
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Is Top Rated</label>
-              <select className="border-1 py-2 w-full  rounded-md bg-white" name="topRated" id="">
+            <div>
+              <label className="font-semibold">
+                Is Top Rated
+              </label>
+
+              <select
+                className="border py-2 w-full rounded-md bg-white"
+                name="topRated"
+              >
                 <option value="">Nothing Select</option>
-                <option value={true}>Yes</option>
-                <option value={false}>No</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
               </select>
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Is Upsell</label>
-              <select className="border-1 py-2 w-full  rounded-md bg-white" name="isUpsell" id="">
+            <div>
+              <label className="font-semibold">
+                Is Upsell
+              </label>
+
+              <select
+                className="border py-2 w-full rounded-md bg-white"
+                name="isUpsell"
+              >
                 <option value="">Nothing Select</option>
-                <option value={true}>Yes</option>
-                <option value={false}>No</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
               </select>
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Actual Price</label>
+            <div>
+              <label className="font-semibold">
+                Actual Price
+              </label>
+
               <input
-                className="border p-2 w-full  rounded-md bg-white"
+                className="border p-2 w-full rounded-md bg-white"
                 name="actulPrice"
                 type="text"
-                placeholder="Product Name"
+                placeholder="Actual Price"
               />
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Sale Price</label>
+            <div>
+              <label className="font-semibold">
+                Sale Price
+              </label>
+
               <input
-                className="border p-2 w-full  rounded-md bg-white"
+                className="border p-2 w-full rounded-md bg-white"
                 name="salePrice"
                 type="text"
-                placeholder="Product Name"
+                placeholder="Sale Price"
               />
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Total in Stocks</label>
+            <div>
+              <label className="font-semibold">
+                Total in Stocks
+              </label>
+
               <input
-                className="border p-2 w-full  rounded-md bg-white"
+                className="border p-2 w-full rounded-md bg-white"
                 name="isStock"
                 type="text"
-                placeholder="Product Name"
+                placeholder="Stock"
               />
             </div>
 
-            <div className="space-y-0">
-              <label className="font-semibold">Order</label>
+            <div>
+              <label className="font-semibold">
+                Order
+              </label>
+
               <input
-                className="border p-2 w-full  rounded-md bg-white"
+                className="border p-2 w-full rounded-md bg-white"
                 name="productOrder"
                 type="text"
-                placeholder="Product Name"
+                placeholder="Product Order"
               />
             </div>
+
           </div>
+
         </div>
 
+        {/* PRODUCT DESCRIPTION */}
 
-        <div className="mt-6">
-          <label className="font-semibold text-lg" name="productDesc" >Description</label>
+        <div className="mt-4">
 
-          {/* Toolbar */}
+          <label className="font-semibold text-lg">
+            Description
+          </label>
+
           <div className="border p-2 flex items-center gap-2 mt-2">
 
-            {/* NORMAL DROPDOWN */}
-            <select className="border px-2 py-1  rounded-md bg-white">
+            <select
+              type="button"
+              className="border px-2 py-1 rounded-md bg-white"
+            >
               <option>Normal</option>
               <option>Heading 1</option>
               <option>Heading 2</option>
               <option>Heading 3</option>
             </select>
 
-            {/* DIVIDER */}
             <span className="mx-2">|</span>
 
-            {/* Buttons */}
-            <button className="border px-2 py-1 rounded">B</button>
-            <button className="border px-2 py-1 rounded italic">I</button>
-            <button className="border px-2 py-1 rounded underline">U</button>
+            <button type="button" className="border px-2 py-1 rounded">
+              B
+            </button>
 
-            {/* Link */}
-            <button className="border px-2 py-1 rounded">🔗</button>
+            <button type="button" className="border px-2 py-1 rounded italic">
+              I
+            </button>
 
-            {/* Unordered List */}
-            <div>
-              <button className="border px-2 py-1 rounded dropdown-content">list</button>
-              <ul name="" id="">
+            <button type="button" className="border px-2 py-1 rounded underline">
+              U
+            </button>
 
-                <li>1</li>
-                <li>2</li>
-                <li>3</li>
-                <li>4</li>
-                <li>5</li>
-                <li>6</li>
-              </ul>
+            <button type="button" className="border px-2 py-1 rounded">
+              🔗
+            </button>
 
-            </div>
+            <button type="button" className="border px-2 py-1 rounded">
+              List
+            </button>
 
+            <button type="button" className="border px-2 py-1 rounded">
+              1.
+            </button>
 
-            {/* Ordered List */}
-            <button className="border px-2 py-1 rounded">1.</button>
-
-            {/* Text Color */}
-            <button className="border px-2 py-1 rounded">Tx</button>
+            <button type="button" className="border px-2 py-1 rounded">
+              Tx
+            </button>
 
           </div>
 
-          {/* TEXT AREA BOX */}
           <textarea
-            className="w-full border p-3  rounded-md bg-white min-h-[200px] mt-1"
+            className="w-full border p-3 rounded-md bg-white min-h-[200px] mt-1"
             name="productDesc"
             placeholder="Write description here..."
           ></textarea>
+
         </div>
 
-
-        <button className="mt-6 bg-purple-600 text-black px-5 py-2  rounded-md bg-white cursor-pointer">
+        <button
+          type="submit"
+          className="mt-6 bg-purple-600 text-white px-5 py-2 rounded-md cursor-pointer"
+        >
           Add Product
         </button>
+
       </form>
+
     </section>
   );
 }
