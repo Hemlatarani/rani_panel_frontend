@@ -68,7 +68,7 @@ export default function AddProduct() {
   const getparentcateData = () => {
     axios.get(`${apibaseurl}/product/parent-category`)
       .then((res) => res.data)
-      .then((finalRes) => {``
+      .then((finalRes) => {
         setparentData(finalRes.categoryData);
       })
       .catch((error) => {
