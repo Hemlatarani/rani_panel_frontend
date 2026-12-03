@@ -55,7 +55,7 @@ export default function AddProduct() {
         console.log("Product Added:", res.data);
 
         setTimeout(() => {
-          navigate("/product/view");
+          navigate("/product/viewproduct");
         }, 1000);
       })
       .catch((error) => {

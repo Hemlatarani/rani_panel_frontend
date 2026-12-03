@@ -24,7 +24,7 @@ export default function ViewProduct() {
 
   const getproductData = () => {
     axios
-      .get(`${apibaseurl}/product/viewproduct`, {
+      .get(`${apibaseurl}/product/view`, {
         params: {
           page: currentPage,
           limit
