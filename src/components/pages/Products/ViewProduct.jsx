@@ -127,7 +127,7 @@ export default function ViewProduct() {
                     type="checkbox" />
                 </td>
 
-                <td className="px-2 py-2">{index + 1}</td>
+                <td className="px-2 py-2">{(currentPage-1)*limit + index+1}</td>
 
                 <td className="px-2 py-2 font-medium">
                   {obj.productName}
@@ -156,8 +156,9 @@ export default function ViewProduct() {
                 <td className="px-2 py-2">
                   <img
                     src={
-                      obj.productImage
-                        ? `${staticpath}/${obj.productImage}`
+                      obj?.productImage
+                        // ? `${staticpath}/${obj.productImage}`
+                        ?obj.productImage
                         : "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQMf4I3zDjYLpNnTyF4n33ejFP3YYb_4SOHD839ZynFNG0asAS-yOGYNMisGCrRlfL6fr7HCJbtck60PnaMGhWsYloryqTfTp2Hq3NvoF4Ir41ELL_Syn_yY4Q&usqp=CAc"
                     }
                     className="h-12 w-12   rounded-md object-cover over"
@@ -222,12 +223,13 @@ export default function ViewProduct() {
 
               {/* LEFT → IMAGES */}
               <div className="grid grid-cols-2 gap-3">
-                {[1, 2, 3, 4].map((_, i) => (
+            {[1, 2, 3, 4].map((_,i) => (
                   <img
                     key={i}
                     src={
                       selectedProduct.productImage
-                        ? `${staticpath}/${selectedProduct.productImage}`
+                        // ? `${staticpath}/${selectedProduct.productImage}`
+                        ? selectedProduct.productImage
                         : "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQMf4I3zDjYLpNnTyF4n33ejFP3YYb_4SOHD839ZynFNG0asAS-yOGYNMisGCrRlfL6fr7HCJbtck60PnaMGhWsYloryqTfTp2Hq3NvoF4Ir41ELL_Syn_yY4Q&usqp=CAc"
                     }
                     className="w-full h-40 object-cover rounded-md"
