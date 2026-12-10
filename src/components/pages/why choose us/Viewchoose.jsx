@@ -138,8 +138,8 @@ export default function Viewchoose() {
         {
           chooseData.map((chooseObj, index) => {
             return (
-              <div className='grid grid-cols-[40%_60%] m-6 ' key={index}>
-                <div className='flex mx-5 gap-10'> 
+              <div className='grid grid-cols-[40%_60%] m-6 items-start ' key={index}>
+                <div className='flex mx-5 gap-10 items-start'> 
                   <input onChange={getchecked}
                   checked={ids.includes(chooseObj._id)} 
                   value={chooseObj._id}
@@ -147,9 +147,9 @@ export default function Viewchoose() {
                   {chooseObj.chooseNameNew}</div>
                 <div className='flex justify-end text-center gap-11'>
                   <div className='flex items-center justify-center '>
-                    <img src={staticpath + chooseObj.chooseImageNew} width={50} height={50} className="w-10 h-10 object-cover rounded"
+                    <img src={chooseObj.chooseImageNew} width={50} height={50} className="w-10 h-10 object-cover rounded"
                       alt="" /></div>
-                  <div className='truncate w-40'>{chooseObj.chooseMessageNew}</div>
+                  <div className='w-40 whitespace-normal break-words'>{chooseObj.chooseMessageNew}</div>
                   <div className='item-center mx-1 text-[12px]'>{chooseObj.chooseOrderNew}</div>
 
                   <div> 

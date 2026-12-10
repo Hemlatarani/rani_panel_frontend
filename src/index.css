@@ -1,1 +1,47 @@
 @import "tailwindcss";
+@keyframes spinBorderLine {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.auto-rounded-line {
+  position: relative;
+  border-radius: 10px;
+  padding: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.auto-rounded-line::before {
+  content: "";
+  position: absolute;
+  inset: -150%;
+  background: conic-gradient(
+    from 0deg,
+    #38bdf8 0deg 70deg,
+    #e879f9 70deg 140deg,
+    #4ade80 140deg 210deg,
+    rgba(255, 255, 255, 0.08) 210deg 360deg
+  );
+  animation: spinBorderLine 1.5s linear infinite;
+}
+
+.auto-rounded-input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-radius: 8px;
+  background-color: #2b1452;
+  color: #ffffff;
+  padding: 8px 12px;
+  border: none;
+  outline: none;
+}
+
+.auto-rounded-input::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+}

@@ -582,25 +582,15 @@ export default function AddProduct() {
               I
             </button>
 
-            <button type="button" className="border px-2 py-1 rounded underline">
-              U
-            </button>
+            <button type="button" className="border px-2 py-1 rounded underline">U</button>
 
-            <button type="button" className="border px-2 py-1 rounded">
-              🔗
-            </button>
+            <button type="button" className="border px-2 py-1 rounded">🔗</button>
 
-            <button type="button" className="border px-2 py-1 rounded">
-              List
-            </button>
+            <button type="button" className="border px-2 py-1 rounded">List</button>
 
-            <button type="button" className="border px-2 py-1 rounded">
-              1.
-            </button>
+            <button type="button" className="border px-2 py-1 rounded"> 1.</button>
 
-            <button type="button" className="border px-2 py-1 rounded">
-              Tx
-            </button>
+            <button type="button" className="border px-2 py-1 rounded"> Tx</button>
 
           </div>
 

@@ -12,9 +12,11 @@ export default function Orderlist() {
   let apibaseurl = import.meta.env.VITE_APIBASEURL
 
   let getviewData=()=>{
+    console.log("apibaseurl",apibaseurl)
     axios.get(`${apibaseurl}/order/get-order`) // mene extra /admin hataya, .env me already /admin hai
     .then((res)=>{
       console.log("orderfinalRes",res.data)
+      console.log("orderfinalRes.viewadmin hellooo",res.data.viewadmin)
       setshoworder(res.data.viewadmin) // mene res.data.viewadmin kiya, pehle finalRes.viewadmin tha jo undefined tha
     })
 
